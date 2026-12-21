@@ -117,10 +117,11 @@ function sameHost(origin: string, requestUrl: string): boolean {
 }
 
 /** L'adresse elle-meme n'est jamais conservee : seul un hachage sale, de quoi
- *  reconnaitre un abus sans stocker de donnee identifiante. */
+ *  reconnaitre un abus sans stocker de donnee identifiante. Sans sel, rien : les
+ *  adresses IPv4 sont assez peu nombreuses pour retrouver un hachage nu. */
 async function hashIp(ip: string, salt: string | undefined): Promise<string | null> {
-  if (!ip) return null;
-  const bytes = new TextEncoder().encode(`${salt ?? ""}:${ip}`);
+  if (!ip || !salt) return null;
+  const bytes = new TextEncoder().encode(`${salt}:${ip}`);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }

@@ -165,7 +165,7 @@ export default function Page() {
             ],
             [
               "Conservation",
-              "trois ans à compter du dernier contact, puis archivage intermédiaire si nécessaire à la défense de droits en justice. La copie technique gardée dans le tampon d’envoi est supprimée 90 jours après sa transmission.",
+              "trois ans à compter du dernier contact, puis archivage intermédiaire si nécessaire à la défense de droits en justice. La copie technique gardée dans le tampon d’envoi est supprimée 90 jours après sa transmission, et une demande classée comme automatisée au bout de 90 jours.",
             ],
           ]}
         />

@@ -46,6 +46,10 @@ const BACKOFF_MS = [
  *  est le tableau de bord, cette table n'est qu'un tampon. */
 const RETENTION_MS = 90 * 86_400_000;
 
+/** Un envoi en echec definitif n'existe qu'ici : on le garde le temps annonce
+ *  pour une demande (page confidentialite, trois ans), pas au-dela. */
+const DEAD_RETENTION_MS = 3 * 365 * 86_400_000;
+
 type Row = { id: string; payload: string; attempts: number; kind: string };
 
 /**
@@ -132,7 +136,7 @@ export async function drainPending(
     .all<{ id: string }>();
 
   if (!results.length) {
-    await purgeSent(env, now);
+    await purgeExpired(env, now);
     return { picked: 0, sent: 0 };
   }
 
@@ -154,7 +158,7 @@ export async function drainPending(
     if ((await forwardOne(env, id)) === "sent") sent++;
   }
 
-  await purgeSent(env, now);
+  await purgeExpired(env, now);
   return { picked: ids.length, sent };
 }
 
@@ -185,12 +189,17 @@ function markFailed(env: ForwardEnv, row: Row, error: string) {
     .run();
 }
 
-/** La retention, faite au fil du drain plutot que par une tache dediee. */
-function purgeSent(env: ForwardEnv, now: number) {
+/** La retention, faite au fil du drain plutot que par une tache dediee.
+ *
+ *  `spam` et `dead` en font partie : sans eux, e-mail, message et navigateur de
+ *  gens qu'on ne recontactera jamais restaient ici sans limite (YATU-768). */
+export function purgeExpired(env: ForwardEnv, now: number) {
   return env.FORMS_DB.prepare(
-    `DELETE FROM submissions WHERE status = 'sent' AND updated_at < ?`,
+    `DELETE FROM submissions
+      WHERE (status IN ('sent', 'spam') AND updated_at < ?1)
+         OR (status = 'dead' AND updated_at < ?2)`,
   )
-    .bind(now - RETENTION_MS)
+    .bind(now - RETENTION_MS, now - DEAD_RETENTION_MS)
     .run();
 }
 

@@ -243,8 +243,8 @@ Navigateur ──POST /api/forms──> Worker
 | --- | --- |
 | `pending` | Accepté, pas encore accusé par Apps Script. Rejoué selon un backoff de 1 min à 24 h. |
 | `sent` | Apps Script a répondu `{ok:true}`. Purgé au bout de 90 jours. |
-| `spam` | Honeypot déclenché. Conservé, jamais transmis. |
-| `dead` | Huit tentatives épuisées. Demande une intervention. |
+| `spam` | Honeypot déclenché. Jamais transmis, purgé au bout de 90 jours. |
+| `dead` | Huit tentatives épuisées. Demande une intervention, purgé au bout de trois ans. |
 
 L’identifiant de chaque soumission est un UUID généré par le navigateur, écrit dans la colonne `Id`
 de la feuille. C’est lui qui rend un rejeu inoffensif : un délai dépassé côté Cloudflare ne veut pas
